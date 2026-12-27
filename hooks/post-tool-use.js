@@ -11,7 +11,7 @@ process.stdin.on("end", () => {
     const notes = [];
 
     if (/\bterraform\s+plan\b/.test(cmd)) {
-      notes.push("Terraform plan complete. Review `+`, `~`, and `-` lines carefully before `terraform apply`. For IAM-related changes, `/gcp-devkit:iam-audit` cross-checks against current bindings.");
+      notes.push("Terraform plan complete. Review `+`, `~`, and `-` lines carefully before `terraform apply`. For IAM-related changes, `/gcp-devkit:gcp-iam-audit` cross-checks against current bindings.");
     }
     if (/\bterraform\s+apply\b/.test(cmd)) {
       notes.push("Terraform apply was invoked. Confirm the final CLI status and remote state before treating the change as complete. Use `/gcp-devkit:terraform-gcp` to extend the module with additional resources.");
@@ -23,7 +23,7 @@ process.stdin.on("end", () => {
       notes.push("GKE cluster state-change command. After create, confirm workload identity is enabled with `gcloud container clusters describe <name> --region=<region> --format='value(workloadIdentityConfig.workloadPool)'`.");
     }
     if (/\bgcloud\s+projects\s+add-iam-policy-binding\b/.test(cmd) || /\bgcloud\s+projects\s+remove-iam-policy-binding\b/.test(cmd)) {
-      notes.push("IAM binding changed. `/gcp-devkit:iam-audit` will flag any overly broad roles (Owner, Editor at project scope) that may now be in place.");
+      notes.push("IAM binding changed. `/gcp-devkit:gcp-iam-audit` will flag any overly broad roles (Owner, Editor at project scope) that may now be in place.");
     }
     if (/\bgcloud\s+builds\s+submit\b/.test(cmd) && /FAILURE|failed/i.test(stderr + stdout)) {
       notes.push("Cloud Build failed. Check the build log URL printed above; common causes are a stale `_SUBSTITUTION` value or a missing service account role.");

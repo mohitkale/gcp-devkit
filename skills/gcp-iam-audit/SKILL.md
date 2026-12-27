@@ -1,7 +1,8 @@
 ---
-name: iam-audit
+name: gcp-iam-audit
 description: Audit IAM bindings on a GCP project for overly broad roles and stale service account keys. Use when the user asks to review IAM on a project, find who has owner or editor, find unused service account keys, or assess the least-privilege posture of a GCP project before a security review.
-argument-hint: "[project-id]"
+license: MIT
+compatibility: Needs the gcloud CLI, signed in.
 allowed-tools: Bash(gcloud projects get-iam-policy *) Bash(gcloud iam roles list *) Bash(gcloud iam roles describe *) Bash(gcloud iam service-accounts list *) Bash(gcloud iam service-accounts describe *) Bash(gcloud iam service-accounts keys list *) Bash(gcloud logging read *) Bash(gcloud config get-value *) Read Grep
 ---
 
@@ -11,7 +12,7 @@ Review project IAM bindings and service account keys. Flag roles and bindings th
 
 ## Inputs
 
-`$ARGUMENTS` is the GCP project id. If empty, run:
+The user gives the GCP project id. If they do not, run:
 
 ```bash
 gcloud config get-value project
@@ -179,7 +180,7 @@ gcloud iam service-accounts keys delete <key-id> \
 
 ## Reference
 
-When flagging a broad predefined role, consult `reference/iam-common-roles.md` in the plugin root for narrower alternatives. It is a tiered catalog (basic roles, cross-project, service-specific admin, viewer) with risk ratings, recommended replacements, and a custom-role template. Read on-demand only when suggesting a fix.
+When flagging a broad predefined role, consult [references/iam-common-roles.md](references/iam-common-roles.md) for narrower alternatives. It is a tiered catalog (basic roles, cross-project, service-specific admin, viewer) with risk ratings, recommended replacements, and a custom-role template. Read on-demand only when suggesting a fix.
 
 ## Do not
 

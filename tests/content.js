@@ -25,7 +25,7 @@ function markdownFiles(directory) {
   });
 }
 
-const guidance = ["skills", "agents", "commands", "reference"].flatMap(markdownFiles);
+const guidance = ["skills", "agents", "commands"].flatMap(markdownFiles);
 const retired = [
   ["Node.js 20 image", /node:20\b/],
   ["Google provider 5", /~> 5\./],
@@ -36,15 +36,15 @@ const retired = [
 check("guidance has no retired versions or commands", guidance.flatMap(file =>
   retired.filter(([, pattern]) => pattern.test(read(file))).map(([label]) => `${file}: ${label}`)));
 
-const terraform = read("skills/terraform-gcp/SKILL.md");
+const terraform = read("skills/terraform-gcp/references/cloud-sql.md");
 const sqlExample = terraform.slice(terraform.indexOf('resource "google_sql_database_instance"'));
 check("Cloud SQL example sets the edition its tier needs",
   /edition\s+= "ENTERPRISE"[^\n]*\n\s+tier\s+= "db-custom-/.test(sqlExample) ? [] : ["edition is missing before the db-custom tier"]);
 
-const iamAudit = read("skills/iam-audit/SKILL.md");
+const iamAudit = read("skills/gcp-iam-audit/SKILL.md");
 check("no example grants serviceAccountUser on a project",
   /gcloud projects add-iam-policy-binding(?:[^\n]*\\\n)+[^\n]*roles\/iam\.serviceAccountUser/.test(iamAudit)
-    ? ["skills/iam-audit/SKILL.md grants it project-wide"] : []);
+    ? ["skills/gcp-iam-audit/SKILL.md grants it project-wide"] : []);
 
 const version = JSON.parse(read(".claude-plugin/plugin.json")).version;
 const marketplaceVersion = JSON.parse(read(".claude-plugin/marketplace.json")).plugins[0].version;

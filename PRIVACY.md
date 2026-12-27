@@ -1,6 +1,6 @@
-# Privacy policy: gcp-devkit (Claude Code plugin)
+# Privacy policy: gcp-devkit
 
-**Last updated:** 2026-07-28
+**Last updated:** 2026-12-27
 
 **Repository:** https://github.com/mohitkale/gcp-devkit
 
@@ -20,7 +20,9 @@ The maintainers of this repository **do not** receive your source code, reposito
 
 **Session hooks:** Optional Node.js scripts under `hooks/` may read files in your **current working directory** (for example to detect GCP-related project markers) and emit short text as **additional context** inside your Claude Code session. That runs locally where Claude Code is installed. This plugin does not send that output to a separate server operated by the plugin authors.
 
-**Cost check:** `bin/cost-check.js` runs read-only `gcloud` commands with your own Google Cloud login. The results stay in your Claude Code session. Nothing goes to the plugin authors.
+**Cost check:** `skills/gcp-cost-check/scripts/cost-check.cjs` runs read-only `gcloud` commands with your own Google Cloud login. The results stay in your agent session. Nothing goes to the plugin authors.
+
+**Other agents:** the skills also work outside Claude Code. The company behind the agent you use then handles your prompts and tool results, under its own terms. The hooks do not run there.
 
 **Third parties**
 

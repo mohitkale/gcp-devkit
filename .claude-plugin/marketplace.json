@@ -4,14 +4,14 @@
     "name": "Mohit Kale"
   },
   "metadata": {
-    "description": "A focused Google Cloud workflow plugin for Claude Code."
+    "description": "Focused Google Cloud skills for Claude Code and other AI coding agents."
   },
   "plugins": [
     {
       "name": "gcp-devkit",
       "source": "./",
       "description": "Practical Google Cloud help: find idle or oversized resources, diagnose incidents, review IAM, and write Terraform, Cloud Run, GKE, and Firestore configuration.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "category": "development",
       "tags": ["gcp", "terraform", "cloud-run", "gke", "iam", "cost"]
     }

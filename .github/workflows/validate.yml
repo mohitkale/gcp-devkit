@@ -84,13 +84,13 @@ jobs:
             echo "hooks.json ok"
           fi
 
-      - name: Hook and bin scripts pass syntax check
+      - name: Hook scripts pass syntax check
         run: |
-          for f in hooks/*.js bin/*.js; do
+          for f in hooks/*.js; do
             [ -f "$f" ] || continue
             node -c "$f" || { echo "FAIL: $f syntax error"; exit 1; }
           done
-          echo "hook and bin scripts ok"
+          echo "hook scripts ok"
 
       - name: No em-dashes in markdown
         run: |
@@ -109,3 +109,6 @@ jobs:
           else
             echo "no tests/run.js; skipping"
           fi
+
+      - name: Skills work on their own in any agent
+        run: node tests/skills.js

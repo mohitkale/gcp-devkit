@@ -1,6 +1,6 @@
 {
   "name": "gcp-devkit",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Practical Google Cloud help: find idle or oversized resources, diagnose incidents, review IAM, and write Terraform, Cloud Run, GKE, and Firestore configuration.",
   "author": {
     "name": "Mohit Kale"
