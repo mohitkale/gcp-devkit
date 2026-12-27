@@ -10,10 +10,10 @@
     {
       "name": "gcp-devkit",
       "source": "./",
-      "description": "Practical Google Cloud guidance for Terraform, Cloud Run, GKE, Firestore, IAM reviews, and incident diagnosis.",
-      "version": "1.1.2",
+      "description": "Practical Google Cloud help: find idle or oversized resources, diagnose incidents, review IAM, and write Terraform, Cloud Run, GKE, and Firestore configuration.",
+      "version": "1.2.0",
       "category": "development",
-      "tags": ["gcp", "terraform", "cloud-run", "gke", "iam"]
+      "tags": ["gcp", "terraform", "cloud-run", "gke", "iam", "cost"]
     }
   ]
 }

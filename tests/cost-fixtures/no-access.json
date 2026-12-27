@@ -1,0 +1,8 @@
+{
+  "commands": {
+    "services list --enabled": {
+      "status": 1,
+      "stderr": "ERROR: (gcloud.services.list) PERMISSION_DENIED: Permission denied to list services\n"
+    }
+  }
+}

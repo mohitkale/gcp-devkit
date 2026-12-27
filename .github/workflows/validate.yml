@@ -84,13 +84,13 @@ jobs:
             echo "hooks.json ok"
           fi
 
-      - name: Hook scripts pass syntax check
+      - name: Hook and bin scripts pass syntax check
         run: |
-          for f in hooks/*.js; do
+          for f in hooks/*.js bin/*.js; do
             [ -f "$f" ] || continue
             node -c "$f" || { echo "FAIL: $f syntax error"; exit 1; }
           done
-          echo "hook scripts ok"
+          echo "hook and bin scripts ok"
 
       - name: No em-dashes in markdown
         run: |
@@ -105,6 +105,7 @@ jobs:
             node tests/run.js
             node tests/post-tool-use.js
             node tests/content.js
+            node tests/cost-check.js
           else
             echo "no tests/run.js; skipping"
           fi

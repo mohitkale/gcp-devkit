@@ -1,0 +1,23 @@
+{
+  "commands": {
+    "services list --enabled": {
+      "stdout": [
+        {
+          "config": {
+            "name": "compute.googleapis.com"
+          },
+          "state": "ENABLED"
+        }
+      ]
+    },
+    "compute disks list": {
+      "stdout": [
+        {
+          "name": "spare",
+          "zone": "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a",
+          "sizeGb": "20"
+        }
+      ]
+    }
+  }
+}

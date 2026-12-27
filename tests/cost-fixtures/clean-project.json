@@ -1,0 +1,50 @@
+{
+  "commands": {
+    "services list --enabled": {
+      "stdout": [
+        {
+          "config": {
+            "name": "compute.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "sqladmin.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "run.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "container.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "recommender.googleapis.com"
+          },
+          "state": "ENABLED"
+        }
+      ]
+    },
+    "run services list": {
+      "stdout": [
+        {
+          "metadata": {
+            "name": "api",
+            "labels": {
+              "cloud.googleapis.com/location": "us-central1"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

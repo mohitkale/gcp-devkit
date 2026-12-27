@@ -1,0 +1,291 @@
+{
+  "commands": {
+    "config get-value project": {
+      "stdout": "demo-project\n"
+    },
+    "services list --enabled": {
+      "stdout": [
+        {
+          "config": {
+            "name": "compute.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "sqladmin.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "run.googleapis.com"
+          },
+          "state": "ENABLED"
+        },
+        {
+          "config": {
+            "name": "recommender.googleapis.com"
+          },
+          "state": "ENABLED"
+        }
+      ]
+    },
+    "compute instances list": {
+      "stdout": [
+        {
+          "name": "batch-1",
+          "zone": "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a",
+          "status": "RUNNING"
+        },
+        {
+          "name": "old-vm",
+          "zone": "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a",
+          "status": "TERMINATED",
+          "lastStopTimestamp": "2026-05-01T08:00:00.000-07:00"
+        }
+      ]
+    },
+    "compute disks list": {
+      "stdout": [
+        {
+          "name": "batch-1",
+          "zone": "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a",
+          "sizeGb": "50",
+          "users": [
+            "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a/instances/batch-1"
+          ]
+        },
+        {
+          "name": "old-data",
+          "zone": "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a",
+          "sizeGb": "500"
+        },
+        {
+          "name": "spare",
+          "zone": "https://www.googleapis.com/compute/v1/projects/demo-project/zones/us-central1-a",
+          "sizeGb": "20",
+          "lastDetachTimestamp": "2026-10-02T08:00:00.000-07:00"
+        }
+      ]
+    },
+    "compute addresses list": {
+      "stdout": [
+        {
+          "name": "unused-ip",
+          "region": "https://www.googleapis.com/compute/v1/projects/demo-project/regions/us-central1",
+          "status": "RESERVED",
+          "addressType": "EXTERNAL"
+        },
+        {
+          "name": "live-ip",
+          "region": "https://www.googleapis.com/compute/v1/projects/demo-project/regions/us-central1",
+          "status": "IN_USE",
+          "addressType": "EXTERNAL"
+        },
+        {
+          "name": "private-ip",
+          "region": "https://www.googleapis.com/compute/v1/projects/demo-project/regions/us-central1",
+          "status": "RESERVED",
+          "addressType": "INTERNAL"
+        }
+      ]
+    },
+    "sql instances list": {
+      "stdout": [
+        {
+          "name": "orders-db",
+          "region": "us-central1",
+          "settings": {
+            "activationPolicy": "ALWAYS"
+          }
+        },
+        {
+          "name": "archive-db",
+          "region": "us-central1",
+          "settings": {
+            "activationPolicy": "NEVER"
+          }
+        }
+      ]
+    },
+    "run services list": {
+      "stdout": [
+        {
+          "metadata": {
+            "name": "api",
+            "labels": {
+              "cloud.googleapis.com/location": "us-central1"
+            }
+          }
+        }
+      ]
+    },
+    "recommender recommendations list --location=us-central1-a --recommender=google.compute.instance.IdleResourceRecommender": {
+      "stdout": [
+        {
+          "description": "Save cost by stopping idle VM 'batch-1'.",
+          "recommenderSubtype": "STOP_VM",
+          "primaryImpact": {
+            "category": "COST",
+            "costProjection": {
+              "cost": {
+                "currencyCode": "USD",
+                "units": "-73"
+              },
+              "duration": "2592000s"
+            }
+          },
+          "stateInfo": {
+            "state": "ACTIVE"
+          },
+          "content": {
+            "operationGroups": [
+              {
+                "operations": [
+                  {
+                    "action": "test",
+                    "resource": "//compute.googleapis.com/projects/demo-project/zones/us-central1-a/instances/batch-1"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "recommender recommendations list --location=us-central1-a --recommender=google.compute.instance.MachineTypeRecommender": {
+      "stdout": [
+        {
+          "description": "Save cost by changing machine type from n1-standard-4 to custom-2-5120.",
+          "recommenderSubtype": "CHANGE_MACHINE_TYPE",
+          "primaryImpact": {
+            "category": "COST",
+            "costProjection": {
+              "cost": {
+                "currencyCode": "USD",
+                "units": "-30",
+                "nanos": -500000000
+              },
+              "duration": "2592000s"
+            }
+          },
+          "stateInfo": {
+            "state": "ACTIVE"
+          },
+          "content": {
+            "operationGroups": [
+              {
+                "operations": [
+                  {
+                    "action": "test",
+                    "resource": "//compute.googleapis.com/projects/demo-project/zones/us-central1-a/instances/batch-1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Improve performance by changing machine type.",
+          "recommenderSubtype": "CHANGE_MACHINE_TYPE",
+          "primaryImpact": {
+            "category": "PERFORMANCE",
+            "costProjection": {
+              "cost": {
+                "currencyCode": "USD",
+                "units": "25"
+              },
+              "duration": "2592000s"
+            }
+          },
+          "stateInfo": {
+            "state": "ACTIVE"
+          },
+          "content": {
+            "operationGroups": [
+              {
+                "operations": [
+                  {
+                    "action": "test",
+                    "resource": "//compute.googleapis.com/projects/demo-project/zones/us-central1-a/instances/small-1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Already handled.",
+          "recommenderSubtype": "CHANGE_MACHINE_TYPE",
+          "primaryImpact": {
+            "category": "COST",
+            "costProjection": {
+              "cost": {
+                "currencyCode": "USD",
+                "units": "-99"
+              },
+              "duration": "2592000s"
+            }
+          },
+          "stateInfo": {
+            "state": "SUCCEEDED"
+          },
+          "content": {
+            "operationGroups": [
+              {
+                "operations": [
+                  {
+                    "action": "test",
+                    "resource": "//compute.googleapis.com/projects/demo-project/zones/us-central1-a/instances/done-1"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "recommender recommendations list --location=us-central1-a --recommender=google.compute.disk.IdleResourceRecommender": {
+      "stdout": [
+        {
+          "description": "Disk 'old-data' was last used 17 days ago. Consider taking snapshot and delete it.",
+          "recommenderSubtype": "SNAPSHOT_AND_DELETE_DISK",
+          "primaryImpact": {
+            "category": "COST",
+            "costProjection": {
+              "cost": {
+                "currencyCode": "USD",
+                "units": "-50"
+              },
+              "duration": "2592000s"
+            }
+          },
+          "stateInfo": {
+            "state": "ACTIVE"
+          },
+          "content": {
+            "operationGroups": [
+              {
+                "operations": [
+                  {
+                    "action": "test",
+                    "resource": "//compute.googleapis.com/projects/demo-project/global/snapshots/$snapshot-name"
+                  },
+                  {
+                    "action": "remove",
+                    "resource": "//compute.googleapis.com/projects/demo-project/zones/us-central1-a/disks/old-data"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "recommender recommendations list --location=us-central1 --recommender=google.cloudsql.instance.OverprovisionedRecommender": {
+      "status": 1,
+      "stderr": "ERROR: (gcloud.recommender.recommendations.list) PERMISSION_DENIED: The caller does not have permission\n"
+    }
+  }
+}

@@ -8,6 +8,7 @@ It does not deploy into your account on its own. Instead, it helps you inspect, 
 
 - Get an incident-ready path for Cloud Run, GKE, Cloud Run functions, Pub/Sub, and IAM failures.
 - Generate conservative Terraform with variables, labels, private defaults, and least-privilege IAM guidance.
+- Find idle or oversized resources, with Google's savings estimate and what to check before you act.
 - Review IAM bindings and user-managed service account keys before a handoff or release.
 - Create safer Cloud Run, GKE, and Firestore starting points without having to remember every platform-specific detail.
 - Keep GCP context relevant: lightweight local hooks recognize Terraform, Cloud Run, App Engine, and Firestore artifacts in the project you opened.
@@ -31,6 +32,7 @@ flowchart LR
 | A Cloud Run revision is returning errors | `/gcp-devkit:gcloud-debug api in us-central1` |
 | You need a predictable Cloud Run deployment package | `/gcp-devkit:cloud-run-deploy node api in us-central1` |
 | You want to see who has risky IAM access | `/gcp-devkit:iam-audit my-project-id` |
+| Your bill is high and you want to know what is idle | `/gcp-devkit:cost-check my-project-id` |
 | You are starting a new GCP Terraform module | `/gcp-devkit:terraform-gcp Cloud Run API with Cloud SQL` |
 | A GKE workload needs Workload Identity, HTTPS, and Gateway or Ingress | `/gcp-devkit:gke-manifest API at api.example.com` |
 | You need a Firestore rules review | `/gcp-devkit:firestore-rules audit firestore.rules` |
@@ -71,6 +73,24 @@ claude --plugin-dir ./gcp-devkit-main
 
 If you cloned the repository, run `claude --plugin-dir .` from its root. Only load plugin code from a source you trust.
 
+## See what is wasting money
+
+```text
+/gcp-devkit:cost-check my-project-id
+```
+
+You get the biggest possible savings first, with a check to make before you act:
+
+```text
+Google's estimate: up to 123.00 USD a month if every suggestion with a price fits
+
+1. Idle VM: batch-1 (us-central1-a), up to 73.00 USD a month
+   What Google Cloud shows: Save cost by stopping idle VM 'batch-1'.
+   Before you act: Ask the owner, then stop it. A stopped VM still pays for its disks and reserved IP addresses.
+```
+
+It needs `gcloud` and read-only access. Suggestions and savings come from Google's Recommender API. Without that API, it still finds unattached disks, unused IP addresses, and stopped instances.
+
 ## What runs locally
 
 The plugin contains skills, three optional specialist agents, and two small Node.js hooks:
@@ -79,6 +99,7 @@ The plugin contains skills, three optional specialist agents, and two small Node
 | --- | --- | --- |
 | `session-start` hook | Detects common GCP project artifacts and suggests a relevant skill | Claude session start or resume |
 | `post-tool-use` hook | Reminds you to verify a Terraform, Cloud Run, GKE, IAM, or Cloud Build action | After a Bash command matching those patterns |
+| `cost-check` script | Lists resources and recommendations with read-only `gcloud` commands | When you ask for a cost check |
 | GCP commands and skills | Give Claude structured, scoped guidance | Only when you invoke or Claude selects them |
 
 The hooks examine local filenames and Bash tool metadata. They do not operate a telemetry service and do not send data to a plugin-owned server. See [PRIVACY.md](PRIVACY.md) for the full disclosure.
@@ -88,6 +109,7 @@ The hooks examine local filenames and Bash tool metadata. They do not operate a 
 GCP DevKit is designed to make the safe path easy:
 
 - It never runs destructive GCP commands without your explicit approval.
+- The cost check only lists resources and recommendations. It never stops, resizes, or deletes anything, and never turns on an API.
 - IAM review is read-only and no longer writes policy files into your repository.
 - It never asks to display service account key contents, Secret Manager values, or environment secrets.
 - Generated Terraform stops at formatting and validation. You decide whether to run `plan`, `apply`, or `destroy`.
@@ -121,6 +143,7 @@ Every pull request runs the hook tests, the content checks, and the manifest che
 node tests/run.js
 node tests/post-tool-use.js
 node tests/content.js
+node tests/cost-check.js
 ```
 
 The tests never call a live Google Cloud account, so the generated commands and Terraform are not run against real resources. Run `/gcp-devkit:doctor` in your own environment before you use live diagnostics.
