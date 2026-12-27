@@ -20,6 +20,8 @@ The maintainers of this repository **do not** receive your source code, reposito
 
 **Session hooks:** Optional Node.js scripts under `hooks/` may read files in your **current working directory** (for example to detect GCP-related project markers) and emit short text as **additional context** inside your Claude Code session. That runs locally where Claude Code is installed. This plugin does not send that output to a separate server operated by the plugin authors.
 
+**Cost check:** `bin/cost-check.js` runs read-only `gcloud` commands with your own Google Cloud login. The results stay in your Claude Code session. Nothing goes to the plugin authors.
+
 **Third parties**
 
 - **GitHub** hosts this source code. Use of GitHub is subject to the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).

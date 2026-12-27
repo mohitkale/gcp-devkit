@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+- `/gcp-devkit:cost-check` finds idle or oversized VMs, disks, IP addresses, Cloud SQL instances, Cloud Run services, and GKE clusters in one project. It shows Google's savings estimates and what to check before acting.
+- `bin/cost-check.js`, the read-only script behind the skill. It only lists resources, and never turns on an API.
+
 ## [1.1.2] - 2026-12-27
 
 ### Added
