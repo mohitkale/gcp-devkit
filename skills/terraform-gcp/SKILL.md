@@ -15,7 +15,7 @@ Write clean, idiomatic Terraform for GCP resources that follows best practices: 
 
 - `cloud run service named api in us-central1`
 - `regional GCS bucket with 30 day lifecycle to Nearline`
-- `cloud sql postgres 15 with private IP`
+- `cloud sql postgres 18 with private IP`
 - `pubsub topic orders with subscription for worker`
 - `artifact registry docker repo in us-central1`
 - `service account for cloud run to read secrets and write logs`
@@ -30,7 +30,7 @@ If `$ARGUMENTS` is vague, ask:
 
 Every HCL file you produce must follow these rules:
 
-1. **Provider version pinned**: `hashicorp/google` pinned to `~> 5.20` in `versions.tf`. Never unpinned.
+1. **Provider version pinned**: `hashicorp/google` pinned to `~> 8.12` in `versions.tf` for a new project. Never unpinned. In an existing project, keep the current major version unless the user asks to upgrade, and point them to the provider's upgrade guide for each major version in between.
 2. **Terraform version pinned**: `required_version = ">= 1.5.0"`.
 3. **Inputs as variables**: project, region, and any name prefix are variables with types and defaults where reasonable.
 4. **Outputs for consumers**: emit resource ids, URLs, or names that other modules will need.
@@ -77,7 +77,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 5.20"
+      version = "~> 8.12"
     }
   }
 }
@@ -116,6 +116,9 @@ resource "google_cloud_run_v2_service" "api" {
   name     = "api"
   location = var.region
   ingress  = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
+
+  # Defaults to true since provider 6. Terraform cannot delete or replace the service while it is on.
+  deletion_protection = var.environment == "prod"
 
   template {
     service_account = google_service_account.api.email
@@ -235,11 +238,12 @@ resource "google_service_networking_connection" "private_vpc" {
 resource "google_sql_database_instance" "app" {
   name             = "app-${var.environment}"
   region           = var.region
-  database_version = "POSTGRES_15"
+  database_version = "POSTGRES_18"
 
   depends_on = [google_service_networking_connection.private_vpc]
 
   settings {
+    edition           = "ENTERPRISE" # needed for db-custom tiers on Postgres 16 and later
     tier              = "db-custom-2-7680"
     availability_type = var.environment == "prod" ? "REGIONAL" : "ZONAL"
     disk_size         = 50

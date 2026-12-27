@@ -6,7 +6,7 @@ Read this file from `iam-audit` only when a flagged binding needs a concrete alt
 
 ## Tier 1: basic roles (always flag)
 
-Google explicitly recommends against these in production.
+Google recommends against basic roles in production. There are two sets: the legacy roles (`roles/owner`, `roles/editor`, `roles/viewer`) and the newer `roles/admin`, `roles/writer`, and `roles/reader`. Flag both. If a test project really needs a basic role, prefer the newer set, because those bindings can carry IAM conditions.
 
 ### roles/owner
 
@@ -55,7 +55,9 @@ These are fine when scoped to a specific resource; flag when applied at project 
 
 - **roles/run.admin**: full control over Cloud Run services and revisions.
 - **roles/run.developer**: create and manage services, cannot set IAM on them.
-- **roles/run.invoker**: call a Cloud Run service. This is the one to give other services for service-to-service calls.
+- **roles/run.sourceDeveloper**: deploy from source code.
+- **roles/run.invoker**: call Cloud Run services and run jobs.
+- **roles/run.servicesInvoker**: call Cloud Run services only. Prefer it for service-to-service calls.
 - **roles/run.viewer**: read service metadata.
 
 Flag pattern: `run.admin` at project scope on a runtime service account. Service accounts that *run* Cloud Run services do not need `run.admin`; they need whatever *the code* needs (e.g. `roles/pubsub.subscriber` if the service reads from Pub/Sub).
@@ -88,11 +90,11 @@ Typical pattern: publisher on a topic, subscriber on a subscription. Grant at th
 ### Cloud SQL
 
 - **roles/cloudsql.admin**: full control.
-- **roles/cloudsql.editor**: manage instances but not IAM.
+- **roles/cloudsql.editor**: full control of existing instances, except changing users or SSL certificates, or deleting resources.
 - **roles/cloudsql.client**: connect to instances (for Cloud SQL Proxy and IAM DB auth).
 - **roles/cloudsql.instanceUser**: IAM database authentication user.
 
-For Cloud Run or GKE workloads that connect to Cloud SQL, grant `roles/cloudsql.client` on the specific instance.
+For Cloud Run or GKE workloads that connect to Cloud SQL, grant `roles/cloudsql.client` on the project and add an IAM condition that names the instance.
 
 ### Secret Manager
 

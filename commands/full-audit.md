@@ -28,7 +28,7 @@ Same as `/gcp-devkit:project`. Report active account, active project, region/zon
 
 Same as `/gcp-devkit:iam-audit <project-id>`. Report:
 
-- Principals with basic roles (`roles/owner`, `roles/editor`, `roles/viewer`) at project scope
+- Principals with basic roles (`roles/owner`, `roles/editor`, `roles/viewer`, and the newer `roles/admin`, `roles/writer`, `roles/reader`) at project scope
 - Service accounts with keys older than 90 days
 - Cross-project bindings (service accounts granted access from outside the project)
 - Custom roles with wildcard permissions
@@ -45,8 +45,8 @@ Project: contoso-prod-123        Account: jane.doe@contoso.com
 Environment
 -----------
 gcloud:          490.0.0 (components: kubectl, gke-gcloud-auth-plugin)
-Terraform:       1.9.5 (detected in cwd)
-kubectl:         v1.30.2 (context: gke_contoso-prod-123_us-central1_prod)
+Terraform:       1.17.3 (detected in cwd)
+kubectl:         v1.37.4 (context: gke_contoso-prod-123_us-central1_prod)
 
 Project
 -------

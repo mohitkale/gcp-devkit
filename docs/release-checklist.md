@@ -9,6 +9,7 @@ claude plugin validate .claude-plugin/plugin.json --strict
 claude plugin validate .claude-plugin/marketplace.json --strict
 node tests/run.js
 node tests/post-tool-use.js
+node tests/content.js
 ```
 
 ## Validate in Docker Desktop
@@ -16,16 +17,17 @@ node tests/post-tool-use.js
 From the plugin root, run:
 
 ```bash
-docker run --rm --network none -v "$PWD:/plugin:ro" -w /plugin node:20-alpine sh -lc \
-  'node tests/run.js && node tests/post-tool-use.js && node -c hooks/session-start.js && node -c hooks/post-tool-use.js && node -e "JSON.parse(require(\"fs\").readFileSync(\".claude-plugin/plugin.json\", \"utf8\")); JSON.parse(require(\"fs\").readFileSync(\".claude-plugin/marketplace.json\", \"utf8\")); console.log(\"manifests passed\")"'
+docker run --rm --network none -v "$PWD:/plugin:ro" -w /plugin node:24-alpine sh -lc \
+  'node tests/run.js && node tests/post-tool-use.js && node tests/content.js && node -c hooks/session-start.js && node -c hooks/post-tool-use.js && node -e "JSON.parse(require(\"fs\").readFileSync(\".claude-plugin/plugin.json\", \"utf8\")); JSON.parse(require(\"fs\").readFileSync(\".claude-plugin/marketplace.json\", \"utf8\")); console.log(\"manifests passed\")"'
 ```
 
 ## Package and inspect
 
 ```bash
+VERSION=$(node -p "require('./.claude-plugin/plugin.json').version")
 mkdir -p dist
-zip -qr "dist/gcp-devkit-v1.1.1.zip" . -x '.git/*' 'dist/*' '.DS_Store'
-unzip -l "dist/gcp-devkit-v1.1.1.zip"
+zip -qr "dist/gcp-devkit-v$VERSION.zip" . -x '.git/*' 'dist/*' '.DS_Store'
+unzip -l "dist/gcp-devkit-v$VERSION.zip"
 ```
 
 Confirm the archive contains `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `skills/`, `agents/`, `commands/`, and `hooks/`, but not `.git/`, `dist/`, or local credential files.

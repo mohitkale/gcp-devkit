@@ -35,6 +35,7 @@ Read the command output and index bindings by role, then by member. Do not write
 For each binding, check the role. Red flags:
 
 - **`roles/owner`** on any member other than a known human admin group. Owner can grant any role to any identity, including itself.
+- **`roles/admin`** and **`roles/writer`**, the newer basic roles. Treat them like Owner and Editor.
 - **`roles/editor`** on a service account. Editor can read and write most resources in the project.
 - **`roles/iam.securityAdmin`** or **`roles/resourcemanager.projectIamAdmin`** on anything other than a dedicated break-glass identity.
 - **`roles/iam.serviceAccountUser`** or **`roles/iam.serviceAccountTokenCreator`** at the project level. These let the member impersonate every service account in the project. Grant them on a specific service account, not project-wide.
@@ -138,13 +139,9 @@ gcloud projects add-iam-policy-binding my-project \
 gcloud projects add-iam-policy-binding my-project \
   --member=serviceAccount:ci-runner@my-project.iam.gserviceaccount.com \
   --role=roles/run.admin
-
-gcloud projects add-iam-policy-binding my-project \
-  --member=serviceAccount:ci-runner@my-project.iam.gserviceaccount.com \
-  --role=roles/iam.serviceAccountUser
 ```
 
-The last role is scoped below to only the runtime service account:
+CI also needs to deploy as the runtime service account. Grant that on the one service account, never on the project:
 
 ```bash
 gcloud iam service-accounts add-iam-policy-binding \

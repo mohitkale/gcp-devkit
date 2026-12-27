@@ -1,6 +1,6 @@
 ---
 name: gke-manifest
-description: Generate GKE-tailored Kubernetes manifests that use Workload Identity, BackendConfig, and Ingress with Google-managed certificates. Use when the user asks to deploy to GKE, set up Workload Identity for a workload, expose a service through a Google-managed certificate, or configure health checks and CDN through BackendConfig.
+description: Generate GKE-tailored Kubernetes manifests that use Workload Identity, health checks, and Gateway or Ingress with Google-managed certificates. Use when the user asks to deploy to GKE, set up Workload Identity for a workload, expose a service through a Google-managed certificate, or configure health checks and CDN through BackendConfig.
 argument-hint: "<workload description>"
 allowed-tools: Read Write Edit Glob
 ---
@@ -22,14 +22,14 @@ If inputs are missing, ask:
 - Image and tag.
 - Hostname for the Ingress, or confirm the workload is cluster-internal.
 - Whether the workload needs to call GCP APIs, and if so which ones. This drives Workload Identity.
-- Which GCP service account to bind the Kubernetes service account to.
+- Whether the cluster uses Gateway or Ingress. For a new setup, suggest Gateway, which Google recommends moving to over time.
 - Namespace. Default to `default` only for examples, otherwise ask.
 
 ## Required characteristics
 
-1. **Workload Identity**: the Kubernetes ServiceAccount is annotated with `iam.gke.io/gcp-service-account: <gsa-email>`. The GSA separately gets `roles/iam.workloadIdentityUser` for `serviceAccount:<project>.svc.id.goog[<ns>/<ksa>]`.
-2. **BackendConfig**: every Service fronted by GCLB has a matching BackendConfig. Wire it with the Service annotation `cloud.google.com/backend-config: '{"default":"<name>"}'`.
-3. **ManagedCertificate**: TLS is provided by a `ManagedCertificate` CR. The Ingress references it via the annotation `networking.gke.io/managed-certificates`.
+1. **Workload Identity**: grant IAM roles straight to the Kubernetes ServiceAccount with its `principal://` identifier. This is the setup Google recommends, and it needs no GCP service account or annotation. Link a GCP service account instead only when an API does not support direct access, or when the project already works that way.
+2. **BackendConfig**: with Ingress, every Service fronted by GCLB has a matching BackendConfig. Wire it with the Service annotation `cloud.google.com/backend-config: '{"default":"<name>"}'`.
+3. **ManagedCertificate**: with Ingress, TLS is provided by a `ManagedCertificate` CR. The Ingress references it via the annotation `networking.gke.io/managed-certificates`.
 4. **Pinned image tag**. Never `latest`.
 5. **Resource requests and limits** on every container.
 6. **Readiness and liveness probes** that match the BackendConfig health check path when the workload is behind GCLB.
@@ -41,7 +41,7 @@ If inputs are missing, ask:
 1. State the files and their target paths.
 2. Write each manifest as its own file under `k8s/` (or the existing layout).
 3. Print the kubectl commands to apply and verify.
-4. Print the one-time `gcloud` commands to create the GSA and bind Workload Identity.
+4. Print the one-time `gcloud` commands that grant IAM roles to the workload.
 
 ## Example: HTTP API with Workload Identity, BackendConfig, and ManagedCertificate
 
@@ -51,17 +51,18 @@ One-time setup (run once per workload):
 PROJECT_ID=my-project
 NS=default
 KSA=api
-GSA=api-runtime
-
-gcloud iam service-accounts create $GSA \
-  --display-name="Runtime SA for $KSA"
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
 
 gcloud projects add-iam-policy-binding $PROJECT_ID \
-  --member=serviceAccount:$GSA@$PROJECT_ID.iam.gserviceaccount.com \
-  --role=roles/datastore.user
+  --role=roles/datastore.user \
+  --member="principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$PROJECT_ID.svc.id.goog/subject/ns/$NS/sa/$KSA" \
+  --condition=None
+```
 
-gcloud iam service-accounts add-iam-policy-binding \
-  $GSA@$PROJECT_ID.iam.gserviceaccount.com \
+To link a GCP service account instead, grant the role to that account, let the Kubernetes ServiceAccount use it, and add the annotation `iam.gke.io/gcp-service-account: <gsa-email>` to the ServiceAccount:
+
+```bash
+gcloud iam service-accounts add-iam-policy-binding <gsa-email> \
   --role=roles/iam.workloadIdentityUser \
   --member="serviceAccount:$PROJECT_ID.svc.id.goog[$NS/$KSA]"
 ```
@@ -74,8 +75,6 @@ kind: ServiceAccount
 metadata:
   name: api
   namespace: default
-  annotations:
-    iam.gke.io/gcp-service-account: api-runtime@my-project.iam.gserviceaccount.com
   labels:
     app.kubernetes.io/name: api
     app.kubernetes.io/instance: api
@@ -260,6 +259,59 @@ kubectl describe managedcertificate api-cert
 
 Certificate provisioning takes 10 to 60 minutes. The ManagedCertificate must show `status.certificateStatus: Active` before HTTPS works.
 
+## Example: Gateway instead of Ingress
+
+Use the same Deployment, ServiceAccount, and Service, without the two Service annotations. Skip the BackendConfig, FrontendConfig, ManagedCertificate, and Ingress. Gateway does not use them.
+
+The cluster needs the Gateway API turned on (`--gateway-api=standard`). The certificate comes from a Certificate Manager map, named in the annotation.
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: external-http
+  annotations:
+    networking.gke.io/certmap: api-example-com-map
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api
+spec:
+  parentRefs:
+    - name: external-http
+  hostnames:
+    - api.example.com
+  rules:
+    - backendRefs:
+        - name: api
+          port: 80
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: api
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck:
+        port: 8080
+        requestPath: /healthz
+  targetRef:
+    group: ""
+    kind: Service
+    name: api
+```
+
+Check it with `kubectl describe gateway external-http` and `kubectl describe httproute api`.
+
 ## Example: internal service (no public ingress)
 
 Skip the Ingress, ManagedCertificate, and FrontendConfig. Keep the Deployment, Service, ServiceAccount, and BackendConfig. Use an internal load balancer if needed:
@@ -283,7 +335,7 @@ spec:
 
 ## Common pitfalls
 
-- Node pool must have Workload Identity enabled (`--workload-pool=<project>.svc.id.goog` on the cluster, `--workload-metadata=GKE_METADATA` on the node pool). Without both, pods fall back to the node service account.
+- On a Standard cluster, Workload Identity must be enabled (`--workload-pool=<project>.svc.id.goog` on the cluster, `--workload-metadata=GKE_METADATA` on the node pool). Without both, pods fall back to the node service account.
 - The ManagedCertificate status is separate from Ingress status. Check both.
 - The Service must have `type: ClusterIP` or `NodePort` for GCLB. `LoadBalancer` creates a Network LB, not an HTTP LB.
 - `cloud.google.com/neg: '{"ingress": true}'` on the Service is required for container-native load balancing. Without it, GCLB routes to node IPs and health checks can be misleading.
