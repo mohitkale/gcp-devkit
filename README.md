@@ -4,11 +4,9 @@ GCP DevKit gives Claude Code a practical Google Cloud playbook for the moments t
 
 It does not deploy into your account on its own. Instead, it helps you inspect, diagnose, generate, and verify with clear next steps that stay under your control.
 
-![Docker validation capture](docs/assets/docker-validation.svg)
-
 ## Why install it
 
-- Get an incident-ready path for Cloud Run, GKE, Cloud Functions, Pub/Sub, and IAM failures.
+- Get an incident-ready path for Cloud Run, GKE, Cloud Run functions, Pub/Sub, and IAM failures.
 - Generate conservative Terraform with variables, labels, private defaults, and least-privilege IAM guidance.
 - Review IAM bindings and user-managed service account keys before a handoff or release.
 - Create safer Cloud Run, GKE, and Firestore starting points without having to remember every platform-specific detail.
@@ -34,7 +32,7 @@ flowchart LR
 | You need a predictable Cloud Run deployment package | `/gcp-devkit:cloud-run-deploy node api in us-central1` |
 | You want to see who has risky IAM access | `/gcp-devkit:iam-audit my-project-id` |
 | You are starting a new GCP Terraform module | `/gcp-devkit:terraform-gcp Cloud Run API with Cloud SQL` |
-| A GKE workload needs Workload Identity and HTTPS | `/gcp-devkit:gke-manifest API behind a managed certificate` |
+| A GKE workload needs Workload Identity, HTTPS, and Gateway or Ingress | `/gcp-devkit:gke-manifest API at api.example.com` |
 | You need a Firestore rules review | `/gcp-devkit:firestore-rules audit firestore.rules` |
 | You want a quick environment and project check | `/gcp-devkit:doctor` then `/gcp-devkit:project` |
 
@@ -42,46 +40,36 @@ For a multi-step move from AWS or Azure, explicitly ask Claude to use the `gcp-d
 
 ## Install
 
-GCP DevKit is a **Claude Code plugin**. It is not a Claude.ai chat attachment or an app that connects to a GCP account by itself. Install only a copy you trust, then review its source before enabling it in a sensitive environment.
-
-### Recommended: install from this GitHub marketplace
-
-In Claude Code, run:
+You need [Claude Code](https://code.claude.com/docs/en/setup). Inside a Claude Code session, run:
 
 ```text
 /plugin marketplace add mohitkale/gcp-devkit
 /plugin install gcp-devkit@gcp-devkit-marketplace
+/reload-plugins
 ```
 
-Then start a new session or run `/reload-plugins`. Skills appear under the `gcp-devkit:` namespace.
+Then try it. This only reads your local setup and active project:
 
-### Downloaded ZIP: macOS and Windows
+```text
+/gcp-devkit:doctor
+```
 
-Each GitHub release should include a `gcp-devkit-vX.Y.Z.zip` asset. Claude Code supports loading a plugin ZIP directly for a session. This needs Claude Code 2.1.128 or later.
+To update later, run `/plugin marketplace update gcp-devkit-marketplace`, then `/reload-plugins`.
 
-macOS Terminal:
+If you want several of my plugins, add the shared marketplace once instead: `/plugin marketplace add mohitkale/claude-plugins`, then `/plugin install gcp-devkit@mohitkale-plugins`.
+
+### Try it without installing
+
+Download the source and load it for one session. This works the same on macOS, Linux, and Windows:
+
+1. Download [the latest source as a ZIP](https://github.com/mohitkale/gcp-devkit/archive/refs/heads/main.zip) and extract it.
+2. Start Claude Code with the extracted folder:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/gcp-devkit-v1.1.1.zip"
+claude --plugin-dir ./gcp-devkit-main
 ```
 
-Windows PowerShell:
-
-```powershell
-claude --plugin-dir "$HOME\Downloads\gcp-devkit-v1.1.1.zip"
-```
-
-This is the documented direct-ZIP route. Do not rely on an undocumented graphical "upload" flow in a Claude app, because availability can differ by platform and account. To make the plugin persistent, use the marketplace route above.
-
-### Install from a checked-out folder
-
-Useful for contributors on either platform:
-
-```bash
-claude --plugin-dir /path/to/gcp-devkit
-```
-
-Run `/reload-plugins` after editing the local copy.
+If you cloned the repository, run `claude --plugin-dir .` from its root. Only load plugin code from a source you trust.
 
 ## What runs locally
 
@@ -109,8 +97,8 @@ Cloud credentials remain your responsibility. Use a least-privilege account and 
 
 ## Requirements
 
-- An authenticated Claude Code installation. The release was validated with Claude Code 2.1.114 and 2.1.206.
-- Node.js 20 or another supported current Node LTS for the optional hooks.
+- An authenticated Claude Code installation.
+- A supported Node.js LTS version, such as 24, for the optional hooks.
 - `gcloud` installed and authenticated when using live GCP inspection or diagnostics.
 - Terraform when you want to format or validate Terraform output.
 - `kubectl` when you want to apply or inspect GKE manifests.
@@ -125,11 +113,21 @@ You can still use the Firestore rules guidance and generate infrastructure files
 4. Choose one focused workflow, such as a Cloud Run diagnosis or IAM audit.
 5. Review every generated command and apply changes only when the target project and impact are correct.
 
-## Tested release behavior
+## How it is tested
 
-This release was validated in Docker Desktop with a network-disabled Node 20 container. The check exercises the session-start hook fixtures, post-tool-use hook cases, JavaScript syntax, and manifest parsing. Claude Code 2.1.114 and 2.1.206 also validate the manifests locally.
+Every pull request runs the hook tests, the content checks, and the manifest checks. You can run the same tests with Node.js and nothing else:
 
-The test does not call a live Google Cloud account. That is intentional: a distributable plugin must be safe to validate without customer credentials. Before using live diagnostics, run `/gcp-devkit:doctor` in the intended environment.
+```bash
+node tests/run.js
+node tests/post-tool-use.js
+node tests/content.js
+```
+
+The tests never call a live Google Cloud account, so the generated commands and Terraform are not run against real resources. Run `/gcp-devkit:doctor` in your own environment before you use live diagnostics.
+
+An earlier release, checked in an offline container:
+
+![Terminal capture of the plugin tests passing in an offline Docker container](docs/assets/docker-validation.svg)
 
 ## Release checklist
 

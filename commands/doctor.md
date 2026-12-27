@@ -64,7 +64,7 @@ Active account:  someone@example.com (ACTIVE)
 Project:         my-project (ACTIVE)
 Region:          us-central1
 Zone:            us-central1-a
-Terraform:       1.9.5 (optional, detected from .tf files in cwd)
+Terraform:       1.17.3 (optional, detected from .tf files in cwd)
 kubectl context: gke_my-project_us-central1_prod (optional)
 
 Next steps: environment looks healthy. Try:

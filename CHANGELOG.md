@@ -4,6 +4,36 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.1.2] - 2026-12-27
+
+### Added
+
+- A Gateway API example for GKE, with a health check policy and a Certificate Manager certificate.
+- `tests/content.js`, which fails when retired versions or commands come back into the guidance, or when the version numbers disagree.
+
+### Changed
+
+- Terraform examples use Google provider 8. Existing projects keep their current major version.
+- GKE Workload Identity grants roles straight to the Kubernetes ServiceAccount, the setup Google recommends. Linking a GCP service account is still covered.
+- Cloud Run instance limits are set on the service instead of on each revision.
+- Cloud Functions guidance uses the new name, Cloud Run functions.
+- The IAM role reference covers the newer basic roles and `roles/run.servicesInvoker`.
+- The README leads with a three-command install.
+- CI runs on Node.js 24 with current action versions.
+
+### Fixed
+
+- The Cloud SQL example sets `edition = "ENTERPRISE"`. Without it, `db-custom` tiers fail on Postgres 16 and later.
+- The Cloud Run Terraform example sets `deletion_protection`, which is on by default since provider 6.
+- `gcloud-debug` no longer suggests `--startup-cpu-boost`, which is not a gcloud flag, or says that CPU boost extends the startup time limit.
+- "No available instance" is reported as HTTP 429, not 503.
+- Logs for 2nd gen functions are read from `cloud_run_revision`.
+- Build permission advice covers projects that use the Compute Engine default service account.
+- The IAM audit example no longer grants `roles/iam.serviceAccountUser` on the whole project.
+- Cloud SQL access for one instance uses an IAM condition, because Cloud SQL roles are granted on the project.
+- Dockerfile examples use Node.js 24. Node.js 20 reached end of life in April 2026.
+- Firestore rules tests use current package versions and install the required `firebase` package.
+
 ## [1.1.1] - 2026-07-28
 
 ### Fixed

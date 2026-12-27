@@ -185,10 +185,10 @@ test("other user cannot read a note they do not own", async () => {
 });
 ```
 
-Install the emulator and test SDK, pinning versions:
+Install the test SDK, pinning versions. `@firebase/rules-unit-testing` 6 needs Node.js 24.12 or later and the `firebase` package. The emulator comes with the Firebase CLI.
 
 ```bash
-npm install --save-dev @firebase/rules-unit-testing@3.0.4 jest@29.7.0
+npm install --save-dev @firebase/rules-unit-testing@6.0.0 firebase@13.5.1 jest@30.5.2
 ```
 
 Run the emulator in one shell:

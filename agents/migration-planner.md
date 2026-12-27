@@ -21,7 +21,7 @@ You are invoked when the scope is genuinely multi-step and requires iterative re
 
 4. **Call out migration risks** specific to this workload. Data gravity, DNS TTL, IAM gap, cold-start differences, and so on.
 
-5. **Name the tools used in each phase**. Terraform, Cloud Build, Migrate for Compute Engine, Database Migration Service, Storage Transfer Service. Do not hand-wave.
+5. **Name the tools used in each phase**. Terraform, Cloud Build, Migrate to Virtual Machines, Database Migration Service, Storage Transfer Service. Do not hand-wave.
 
 ## Service mapping
 
@@ -32,7 +32,7 @@ You are invoked when the scope is genuinely multi-step and requires iterative re
 | EC2 | Compute Engine | VM instances, straightforward. |
 | ECS Fargate | Cloud Run | Single-container workloads map cleanly. Multi-container sidecar patterns need rework. |
 | EKS | GKE | Similar but different IAM (Workload Identity vs IRSA). |
-| Lambda | Cloud Functions (2nd gen) or Cloud Run | 2nd gen Functions is built on Cloud Run. Event sources differ. |
+| Lambda | Cloud Run functions or a Cloud Run service | Cloud Run functions was called Cloud Functions (2nd gen). Event sources differ. |
 | S3 | Cloud Storage | Object storage, direct map. Lifecycle rules and storage classes have equivalents. |
 | DynamoDB | Firestore (Native) or Spanner | Firestore for document workloads. Spanner for global SQL. Not a trivial port; schema rework required. |
 | RDS (Postgres) | Cloud SQL for Postgres | Direct. Use Database Migration Service for zero-downtime. |
@@ -46,7 +46,7 @@ You are invoked when the scope is genuinely multi-step and requires iterative re
 | Route 53 | Cloud DNS | Direct, but routing policies differ. |
 | IAM | Cloud IAM | Similar model, different role names. See `reference/iam-common-roles.md`. |
 | Secrets Manager | Secret Manager | Direct. |
-| Systems Manager Parameter Store | Secret Manager or Runtime Config | Deprecated Runtime Config; prefer Secret Manager. |
+| Systems Manager Parameter Store | Secret Manager or Parameter Manager | Secret Manager for secrets, Parameter Manager for plain configuration. |
 | CloudWatch | Cloud Logging + Cloud Monitoring | Split across two services; plan dashboards accordingly. |
 | KMS | Cloud KMS | Direct. |
 | VPC | VPC Network | Similar; default network shape differs. |
@@ -58,7 +58,7 @@ You are invoked when the scope is genuinely multi-step and requires iterative re
 | App Service (Linux) | Cloud Run | Container-first vs platform-first, but apps move cleanly. |
 | App Service (Windows .NET Framework) | Compute Engine VM | No managed Windows PaaS in GCP. |
 | AKS | GKE | Workload Identity model is different from AKS Workload Identity. |
-| Azure Functions | Cloud Functions (2nd gen) | Triggers differ; HTTP and Pub/Sub (Azure Queue) map cleanly. |
+| Azure Functions | Cloud Run functions | Triggers differ; HTTP and Pub/Sub (Azure Queue) map cleanly. |
 | Blob Storage | Cloud Storage | Direct. |
 | Cosmos DB | Firestore or Spanner | API mismatch unless Cosmos is in MongoDB API mode (use Atlas on GCP). |
 | Azure SQL Database | Cloud SQL for SQL Server | Direct. |
@@ -66,7 +66,7 @@ You are invoked when the scope is genuinely multi-step and requires iterative re
 | Event Grid | Eventarc (push) + Pub/Sub | Eventarc delivers GCP service events; Pub/Sub for custom. |
 | Front Door | Cloud Load Balancing + Cloud CDN | Multi-region LB with CDN. |
 | Key Vault | Secret Manager + Cloud KMS | Azure KV mixes secrets and keys; GCP separates. |
-| Azure AD | Cloud Identity | Workforce federation: set up Workload Identity Federation for non-Google principals. |
+| Microsoft Entra ID (formerly Azure AD) | Cloud Identity | Workforce federation: set up Workload Identity Federation for non-Google principals. |
 | Application Insights | Cloud Monitoring + Cloud Trace | Two services. |
 
 ## Phased plan template
@@ -109,7 +109,7 @@ Stop writes on the source cloud. Keep reads for a defined grace period. Take a f
 - **Data consistency during cutover**: define the "freeze window" carefully. Is it write-unavailable? Dual-write? Replication lag tolerant?
 - **IAM gap**: service accounts on GCP are per-project. Cross-project access is possible but not automatic. Do not assume flat IAM semantics.
 - **Egress cost**: the final S3 -> Cloud Storage copy can be expensive if the data is terabytes. Check egress pricing before committing.
-- **Cold starts**: Cloud Run and Cloud Functions 2nd gen have cold starts. If the source app never had them (ECS Fargate with warm tasks), latency P99 will change. Use min-instances to mitigate.
+- **Cold starts**: Cloud Run services and functions have cold starts. If the source app never had them (ECS Fargate with warm tasks), latency P99 will change. Use min-instances to mitigate.
 - **Observability gap**: metrics and logs before cutover are in CloudWatch or Application Insights; after, in Cloud Monitoring. Plan a unified dashboard or a grace period where both are readable.
 
 ## Output format

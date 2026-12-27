@@ -34,7 +34,7 @@ Use Glob on the project root to detect the language. See the gcloud-debug skill 
 Every deployment must include:
 
 1. **`Dockerfile`**: multi-stage, pinned base images, non-root user, binds to `0.0.0.0:$PORT`.
-2. **`service.yaml`**: a Cloud Run v1 Knative-style manifest. Includes `runtimeClassName` omitted, CPU and memory limits, `containerConcurrency`, `minScale`, `maxScale`, a dedicated service account, and a startup probe.
+2. **`service.yaml`**: a Cloud Run v1 Knative-style manifest. Includes CPU and memory limits, `containerConcurrency`, `minScale`, `maxScale`, a dedicated service account, and a startup probe.
 3. **Deploy command**: a `gcloud run services replace` call that applies the manifest, plus a separate `gcloud run services add-iam-policy-binding` if public access is needed.
 4. **A short note on first-time setup**: the service account to create, the APIs to enable, and the Artifact Registry repo to create.
 
@@ -53,14 +53,14 @@ Image tags must be immutable (a specific version or a digest). Never `latest`.
 File `Dockerfile`:
 
 ```dockerfile
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 
-FROM node:20.12-alpine AS deps
+FROM node:24.24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev
 
-FROM node:20.12-alpine AS runtime
+FROM node:24.24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
@@ -83,12 +83,12 @@ metadata:
     cloud.googleapis.com/location: us-central1
   annotations:
     run.googleapis.com/ingress: internal-and-cloud-load-balancing
+    run.googleapis.com/minScale: "1"
+    run.googleapis.com/maxScale: "10"
 spec:
   template:
     metadata:
       annotations:
-        autoscaling.knative.dev/minScale: "1"
-        autoscaling.knative.dev/maxScale: "10"
         run.googleapis.com/cpu-throttling: "false"
         run.googleapis.com/startup-cpu-boost: "true"
     spec:
@@ -188,6 +188,7 @@ For internal-only services, do not add `allUsers`. Keep the ingress annotation `
 ## Notes on the manifest
 
 - `containerConcurrency: 80` is Cloud Run's default. Lower it for CPU-bound workloads. Raise it for I/O-bound workloads that spend most of their time waiting.
+- `run.googleapis.com/minScale` and `maxScale` sit on the service, not the revision template, so the limits cover all revisions together and you can change them without a new revision. Use the `autoscaling.knative.dev/` versions in the template only when one revision needs its own limits.
 - `minScale: "1"` keeps one instance warm. Remove or set to `"0"` for low-traffic services to save money.
 - `cpu-throttling: "false"` keeps CPU allocated between requests. Needed for background tasks and long-lived connections.
 - `startup-cpu-boost: "true"` gives extra CPU during startup. Helps with cold start latency.
