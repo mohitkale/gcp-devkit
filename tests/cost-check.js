@@ -3,7 +3,7 @@ const { spawnSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const SCRIPT = path.join(__dirname, "..", "bin", "cost-check.js");
+const SCRIPT = path.join(__dirname, "..", "skills", "gcp-cost-check", "scripts", "cost-check.cjs");
 const FIXTURES = path.join(__dirname, "cost-fixtures");
 const cases = [
   {

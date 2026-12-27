@@ -44,7 +44,7 @@ You are invoked when the scope is genuinely multi-step and requires iterative re
 | API Gateway | Cloud Endpoints or Cloud Run direct | Cloud Run handles most API cases natively. Endpoints for legacy-style routing and quota. |
 | CloudFront | Cloud CDN (+ Cloud Load Balancing) | Cloud CDN is tied to a Google-managed HTTPS LB. |
 | Route 53 | Cloud DNS | Direct, but routing policies differ. |
-| IAM | Cloud IAM | Similar model, different role names. See `reference/iam-common-roles.md`. |
+| IAM | Cloud IAM | Similar model, different role names. See `${CLAUDE_PLUGIN_ROOT}/skills/gcp-iam-audit/references/iam-common-roles.md`. |
 | Secrets Manager | Secret Manager | Direct. |
 | Systems Manager Parameter Store | Secret Manager or Parameter Manager | Secret Manager for secrets, Parameter Manager for plain configuration. |
 | CloudWatch | Cloud Logging + Cloud Monitoring | Split across two services; plan dashboards accordingly. |

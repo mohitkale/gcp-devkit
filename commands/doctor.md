@@ -70,7 +70,7 @@ kubectl context: gke_my-project_us-central1_prod (optional)
 Next steps: environment looks healthy. Try:
 - /gcp-devkit:terraform-gcp <resource>
 - /gcp-devkit:gcloud-debug cloud-run <service>
-- /gcp-devkit:iam-audit
+- /gcp-devkit:gcp-iam-audit
 ```
 
 If any step fails, print the exact error and a one-line fix hint.

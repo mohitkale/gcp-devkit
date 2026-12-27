@@ -1,5 +1,5 @@
 ---
-description: Run the full GCP audit pass in one command. Chains doctor, project, and iam-audit into a single report. Use as a pre-release or pre-handoff check to surface environment, project, and IAM findings in one pass.
+description: Run the full GCP audit pass in one command. Chains doctor, project, and gcp-iam-audit into a single report. Use as a pre-release or pre-handoff check to surface environment, project, and IAM findings in one pass.
 argument-hint: "[project-id]"
 allowed-tools: Bash(gcloud version *) Bash(gcloud auth list *) Bash(gcloud config list *) Bash(gcloud config get-value *) Bash(gcloud projects describe *) Bash(gcloud projects list *) Bash(gcloud projects get-iam-policy *) Bash(gcloud iam service-accounts list *) Bash(gcloud iam service-accounts keys list *) Bash(terraform version *) Bash(kubectl version *) Bash(kubectl config *) Read
 ---
@@ -24,16 +24,16 @@ Same as `/gcp-devkit:doctor`. Report gcloud, components, terraform, kubectl vers
 
 Same as `/gcp-devkit:project`. Report active account, active project, region/zone, lifecycle state, accessible projects list.
 
-### Step 3: IAM audit (from `iam-audit`)
+### Step 3: IAM audit (from `gcp-iam-audit`)
 
-Same as `/gcp-devkit:iam-audit <project-id>`. Report:
+Same as `/gcp-devkit:gcp-iam-audit <project-id>`. Report:
 
 - Principals with basic roles (`roles/owner`, `roles/editor`, `roles/viewer`, and the newer `roles/admin`, `roles/writer`, `roles/reader`) at project scope
 - Service accounts with keys older than 90 days
 - Cross-project bindings (service accounts granted access from outside the project)
 - Custom roles with wildcard permissions
 
-Cross-reference findings against `reference/iam-common-roles.md` for narrower role suggestions.
+Cross-reference findings against `${CLAUDE_PLUGIN_ROOT}/skills/gcp-iam-audit/references/iam-common-roles.md` for narrower role suggestions.
 
 ## Output format
 
@@ -79,7 +79,7 @@ Suggested next steps
 
 Reference
 ---------
-For narrower alternatives to flagged roles, see `reference/iam-common-roles.md` in this plugin.
+For narrower alternatives to flagged roles, run /gcp-devkit:gcp-iam-audit.
 ```
 
 If no concerns:

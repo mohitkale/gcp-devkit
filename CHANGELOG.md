@@ -4,6 +4,22 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.3.0] - 2026-12-27
+
+### Added
+
+- The skills follow the open Agent Skills format, so Codex, Cursor, and other agents can load them. They have not been tested inside those agents. Install them with `npx skills add mohitkale/gcp-devkit`.
+- A portable `plugin.json` in the root folder, next to the Claude Code one.
+- `tests/skills.js` checks that each skill uses only open format fields, has no text that only works in Claude Code, and runs when its folder is copied alone.
+- The README says which protections are automatic, and in which agent.
+
+### Changed
+
+- Two skills have clearer names, because some agents show only the name: `iam-audit` is now `gcp-iam-audit`, and `cost-check` is `gcp-cost-check`. `/gcp-devkit:iam-audit` still works and starts the renamed skill.
+- Each skill holds its own files. `bin/cost-check.js` moved to `skills/gcp-cost-check/scripts/cost-check.cjs`, and the IAM role list moved into `gcp-iam-audit`.
+- Long examples in `terraform-gcp`, `gke-manifest`, `cloud-run-deploy`, and `firestore-rules` moved to `references/`, so the agent reads only what it needs.
+- Claude Code now asks before it runs the cost check script, because the rule that allowed it worked only inside the plugin.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added

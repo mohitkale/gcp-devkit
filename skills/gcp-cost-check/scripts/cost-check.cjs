@@ -181,7 +181,7 @@ function printReport(project, inventory, findings, notChecked) {
 async function main() {
   const options = parseArgs(process.argv);
   if (options.help) {
-    console.log("Usage: node bin/cost-check.js [--project PROJECT_ID]");
+    console.log("Usage: node scripts/cost-check.cjs [--project PROJECT_ID]");
     console.log("");
     console.log("Lists idle and oversized resources in one project. It only reads, and never turns on an API.");
     return;

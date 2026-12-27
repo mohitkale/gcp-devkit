@@ -1,7 +1,8 @@
 ---
 name: gcloud-debug
 description: Diagnose common GCP failures on Cloud Run, GKE, and Cloud Run functions (formerly Cloud Functions). Use when the user reports a Cloud Run cold start, 429, 500, or 503 responses, a revision that will not serve traffic, a GKE pod in CrashLoopBackOff or ImagePullBackOff, a Cloud Functions deployment error, or a Cloud Functions runtime error. Shows the exact gcloud commands to pull logs and metrics.
-argument-hint: "[service-name or resource-id and region]"
+license: MIT
+compatibility: Needs the gcloud CLI, signed in. GKE checks also need kubectl.
 allowed-tools: Bash(gcloud logging read *) Bash(gcloud run services describe *) Bash(gcloud run revisions list *) Bash(gcloud run revisions describe *) Bash(gcloud functions describe *) Bash(gcloud container clusters describe *) Bash(gcloud projects describe *) Bash(gcloud config get-value *) Read Grep
 ---
 
@@ -11,7 +12,7 @@ Find the root cause of a Cloud Run, GKE, or Cloud Functions failure and suggest 
 
 ## Inputs
 
-`$ARGUMENTS` is optional context: a service name, a revision id, a pod name and namespace, a function name, and the region. If empty, ask the user which resource is failing and in which region and project.
+The user may give context: a service name, a revision id, a pod name and namespace, a function name, and the region. If they give nothing, ask the user which resource is failing and in which region and project.
 
 Before running any command, confirm the active project:
 

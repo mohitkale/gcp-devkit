@@ -1,8 +1,8 @@
 # GCP predefined IAM roles, risk tiers, and least-privilege alternatives
 
-Fast lookup for GCP predefined roles the `iam-audit` skill commonly flags. Each entry lists permissions, why it is risky at project or organization scope, and the narrower role that usually covers the same workload.
+Fast lookup for GCP predefined roles the `gcp-iam-audit` skill commonly flags. Each entry lists permissions, why it is risky at project or organization scope, and the narrower role that usually covers the same workload.
 
-Read this file from `iam-audit` only when a flagged binding needs a concrete alternative.
+Read this file from `gcp-iam-audit` only when a flagged binding needs a concrete alternative.
 
 ## Tier 1: basic roles (always flag)
 

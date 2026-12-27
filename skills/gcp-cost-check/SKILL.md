@@ -1,8 +1,9 @@
 ---
-name: cost-check
+name: gcp-cost-check
 description: Find idle or oversized Google Cloud resources that may be wasting money, without changing anything. Use when the user asks why their GCP bill is high, how to cut Google Cloud costs, or which VMs, disks, IP addresses, Cloud SQL instances, Cloud Run services, or GKE clusters are unused or too big.
-argument-hint: "[project-id]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/bin/cost-check.js" *) Bash(gcloud config get-value project) Read
+license: MIT
+compatibility: Needs Node.js 18 or later and the gcloud CLI, signed in.
+allowed-tools: Bash(gcloud config get-value project) Read
 ---
 
 # Check a project for wasted spend
@@ -11,14 +12,14 @@ Find resources that look idle or too big in one Google Cloud project, and explai
 
 ## Inputs
 
-`$ARGUMENTS` is a project id. If it is empty, run `gcloud config get-value project`, show the result, and ask the user to confirm it before you continue.
+The user gives a project id. If they do not, run `gcloud config get-value project`, show the result, and ask the user to confirm it before you continue.
 
 ## Steps
 
-1. Run the bundled check for the confirmed project:
+1. Run the bundled check for the confirmed project, from this skill's folder, the folder that holds this file:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/cost-check.js" --project "<project-id>"
+node scripts/cost-check.cjs --project "<project-id>"
 ```
 
 It lists VMs, disks, IP addresses, Cloud SQL instances, Cloud Run services, and GKE clusters. Then it asks Google's Recommender for suggestions in the places where those resources are. It skips any API that is off, and never turns one on.

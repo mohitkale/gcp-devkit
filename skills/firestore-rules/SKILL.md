@@ -1,7 +1,7 @@
 ---
 name: firestore-rules
 description: "Generate or audit Firestore security rules. Use when the user asks to write Firestore rules for a new collection, review an existing rules file, or find open access patterns like `allow read, write: if true` that expose every document to the public internet."
-argument-hint: "[generate | audit] [path-to-rules-file]"
+license: MIT
 allowed-tools: Read Write Edit Grep Glob
 ---
 
@@ -11,7 +11,7 @@ Firestore rules are the only thing between client apps and the database. A missi
 
 ## Inputs
 
-`$ARGUMENTS` has two modes:
+There are two modes:
 
 - `generate <description>`: create a new `firestore.rules` file for the described data model.
 - `audit <path>`: review an existing rules file for common mistakes. Default path is `firestore.rules` at the project root.
@@ -21,7 +21,7 @@ If the mode is missing, detect based on whether a `firestore.rules` file exists 
 ## Audit workflow
 
 1. Read the rules file.
-2. Use Grep to find patterns that are almost always wrong:
+2. Search for patterns that are almost always wrong:
 
 ```
 allow read, write: if true
@@ -130,78 +130,13 @@ Key points in this example:
 - `update` forbids changing `ownerId` (no account takeover by rewriting the field).
 - The admin wildcard is only reachable by admins. It is not a generic escape hatch.
 
-## Example: test harness
+## Rules tests
 
-File `firestore.rules.test.js` with the Firebase rules unit testing SDK (pin the version):
+Read this when you write or run tests for the rules.
 
-```javascript
-const {
-  initializeTestEnvironment,
-  assertFails,
-  assertSucceeds,
-} = require("@firebase/rules-unit-testing");
-const fs = require("fs");
-
-let testEnv;
-
-beforeAll(async () => {
-  testEnv = await initializeTestEnvironment({
-    projectId: "demo-firestore-rules",
-    firestore: {
-      rules: fs.readFileSync("firestore.rules", "utf8"),
-      host: "127.0.0.1",
-      port: 8080,
-    },
-  });
-});
-
-afterAll(async () => {
-  await testEnv.cleanup();
-});
-
-beforeEach(async () => {
-  await testEnv.clearFirestore();
-});
-
-test("unauthenticated user cannot read notes", async () => {
-  const db = testEnv.unauthenticatedContext().firestore();
-  await assertFails(db.doc("notes/n1").get());
-});
-
-test("owner can read their own note", async () => {
-  await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    await ctx.firestore().doc("notes/n1").set({ ownerId: "alice", title: "t", body: "b", createdAt: new Date() });
-  });
-  const db = testEnv.authenticatedContext("alice").firestore();
-  await assertSucceeds(db.doc("notes/n1").get());
-});
-
-test("other user cannot read a note they do not own", async () => {
-  await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    await ctx.firestore().doc("notes/n1").set({ ownerId: "alice", title: "t", body: "b", createdAt: new Date() });
-  });
-  const db = testEnv.authenticatedContext("bob").firestore();
-  await assertFails(db.doc("notes/n1").get());
-});
-```
-
-Install the test SDK, pinning versions. `@firebase/rules-unit-testing` 6 needs Node.js 24.12 or later and the `firebase` package. The emulator comes with the Firebase CLI.
-
-```bash
-npm install --save-dev @firebase/rules-unit-testing@6.0.0 firebase@13.5.1 jest@30.5.2
-```
-
-Run the emulator in one shell:
-
-```bash
-firebase emulators:start --only firestore
-```
-
-Run tests in another:
-
-```bash
-npx jest firestore.rules.test.js
-```
+| File | Read it for |
+| --- | --- |
+| [references/rules-tests.md](references/rules-tests.md) | A test file, and the commands to install and run it with the emulator |
 
 ## Deploy
 
